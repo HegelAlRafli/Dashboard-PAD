@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/use_cases/login_use_case.dart';
@@ -60,10 +61,7 @@ class _LoginViewState extends State<_LoginView> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
-          // TODO: ganti dengan Navigator/GoRouter ke halaman utama
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Selamat datang, ${state.user.username}!')),
-          );
+          context.go('/');
         }
       },
       child: Scaffold(
