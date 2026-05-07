@@ -4,6 +4,7 @@ import 'package:dashboard_pad/features/auth/presentation/pages/login_page.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/pages/districts_page.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/pages/district_detail_page.dart';
 import 'package:dashboard_pad/features/operational/presentation/pages/activity_detail_page.dart';
+import 'package:dashboard_pad/features/notifications/presentation/pages/notifications_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/login',
@@ -45,6 +46,10 @@ final appRouter = GoRouter(
         final id = int.tryParse(state.pathParameters['id'] ?? '1') ?? 1;
         return ActivityDetailPage(activityId: id);
       },
+    ),
+    GoRoute(
+      path: '/notifications',
+      builder: (context, state) => const NotificationsPage(),
     ),
   ],
 );

@@ -45,33 +45,44 @@ class _ProfileView extends StatelessWidget {
                 child: state.isLoading && state.profile == null
                     ? Center(
                         child: CircularProgressIndicator(
-                          color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB),
+                          color: isDark
+                              ? const Color(0xFF00E5FF)
+                              : const Color(0xFF1A56DB),
                         ),
                       )
                     : state.error != null
-                        ? Center(
-                            child: Text(
-                              state.error!,
-                              style: TextStyle(
-                                  color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563)),
-                            ),
-                          )
-                        : SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                            child: Column(
-                              children: [
-                                if (state.profile != null)
-                                  _ProfileCard(isDark: isDark, profile: state.profile!),
-                                const SizedBox(height: 20),
-                                _SettingsCard(isDark: isDark, state: state),
-                                const SizedBox(height: 20),
-                                if (state.profile != null)
-                                  _AccountInfoCard(isDark: isDark, profile: state.profile!),
-                                const SizedBox(height: 20),
-                                _LogoutButton(isDark: isDark),
-                              ],
-                            ),
+                    ? Center(
+                        child: Text(
+                          state.error!,
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF4B5563),
                           ),
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                        child: Column(
+                          children: [
+                            if (state.profile != null)
+                              _ProfileCard(
+                                isDark: isDark,
+                                profile: state.profile!,
+                              ),
+                            const SizedBox(height: 20),
+                            _SettingsCard(isDark: isDark, state: state),
+                            const SizedBox(height: 20),
+                            if (state.profile != null)
+                              _AccountInfoCard(
+                                isDark: isDark,
+                                profile: state.profile!,
+                              ),
+                            const SizedBox(height: 20),
+                            _LogoutButton(isDark: isDark),
+                          ],
+                        ),
+                      ),
               ),
             ],
           ),
@@ -96,11 +107,20 @@ class _AppBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           border: isDark
-              ? Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.10)))
+              ? Border(
+                  bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.10),
+                  ),
+                )
               : null,
           boxShadow: isDark
               ? null
-              : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8)],
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                  ),
+                ],
         ),
         child: Text(
           'Profil',
@@ -130,8 +150,17 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-        boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+            : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                ),
+              ],
       ),
       child: Column(
         children: [
@@ -194,8 +223,17 @@ class _SettingsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-        boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+            : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                ),
+              ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -216,14 +254,18 @@ class _SettingsCard extends StatelessWidget {
                 'Toggle dark theme appearance',
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+                  color: isDark
+                      ? const Color(0xFF9CA3AF)
+                      : const Color(0xFF6B7280),
                 ),
               ),
             ],
           ),
           Switch.adaptive(
             value: isDark,
-            activeTrackColor: isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB),
+            activeTrackColor: isDark
+                ? const Color(0xFF00E5FF)
+                : const Color(0xFF1A56DB),
             onChanged: (val) {
               context.read<ThemeCubit>().toggleTheme(val);
             },
@@ -248,8 +290,17 @@ class _AccountInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-        boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+            : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,11 +314,7 @@ class _AccountInfoCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _InfoRow(
-            isDark: isDark,
-            label: 'Email',
-            value: profile.email,
-          ),
+          _InfoRow(isDark: isDark, label: 'Email', value: profile.email),
           const SizedBox(height: 12),
           _InfoRow(
             isDark: isDark,
@@ -282,16 +329,22 @@ class _AccountInfoCard extends StatelessWidget {
                 'Status',
                 style: TextStyle(
                   fontSize: 14,
-                  color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+                  color: isDark
+                      ? const Color(0xFF9CA3AF)
+                      : const Color(0xFF4B5563),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF10B981).withValues(alpha: 0.10) : const Color(0xFFF0FDF4),
+                  color: isDark
+                      ? const Color(0xFF10B981).withValues(alpha: 0.10)
+                      : const Color(0xFFF0FDF4),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: isDark ? const Color(0xFF34D399).withValues(alpha: 0.20) : Colors.transparent,
+                    color: isDark
+                        ? const Color(0xFF34D399).withValues(alpha: 0.20)
+                        : Colors.transparent,
                   ),
                 ),
                 child: Text(
@@ -299,7 +352,9 @@ class _AccountInfoCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF15803D),
+                    color: isDark
+                        ? const Color(0xFF6EE7B7)
+                        : const Color(0xFF15803D),
                   ),
                 ),
               ),
@@ -312,7 +367,11 @@ class _AccountInfoCard extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.isDark, required this.label, required this.value});
+  const _InfoRow({
+    required this.isDark,
+    required this.label,
+    required this.value,
+  });
   final bool isDark;
   final String label, value;
 
@@ -361,8 +420,17 @@ class _LogoutButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-          boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+          border: isDark
+              ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+              : null,
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 6,
+                  ),
+                ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -378,7 +446,9 @@ class _LogoutButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: isDark ? const Color(0xFFEF4444) : const Color(0xFFDC2626),
+                color: isDark
+                    ? const Color(0xFFEF4444)
+                    : const Color(0xFFDC2626),
               ),
             ),
           ],
