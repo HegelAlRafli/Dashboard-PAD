@@ -163,8 +163,8 @@ abstract final class AppTheme {
       cardColor    : AppColors.cardLight,
       dividerColor : AppColors.borderLight,
       inputDecorationTheme: InputDecorationTheme(
-        fillColor : AppColors.inputBgLight,
-        filled    : true,
+        fillColor : Colors.transparent,
+        filled    : false,
         border    : OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppColors.radiusMd),
           borderSide  : const BorderSide(color: AppColors.borderLight),
@@ -217,8 +217,8 @@ abstract final class AppTheme {
       cardColor    : AppColors.cardDark,
       dividerColor : AppColors.borderDark,
       inputDecorationTheme: InputDecorationTheme(
-        fillColor : AppColors.inputDark,
-        filled    : true,
+        fillColor : Colors.transparent,
+        filled    : false,
         border    : OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppColors.radiusMd),
           borderSide  : const BorderSide(color: AppColors.borderDark),
