@@ -3,6 +3,7 @@ import 'package:dashboard_pad/core/widgets/main_scaffold.dart';
 import 'package:dashboard_pad/features/auth/presentation/pages/login_page.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/pages/districts_page.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/pages/district_detail_page.dart';
+import 'package:dashboard_pad/features/operational/presentation/pages/activity_detail_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/login',
@@ -36,6 +37,13 @@ final appRouter = GoRouter(
       builder: (context, state) {
         final id = int.tryParse(state.pathParameters['id'] ?? '1') ?? 1;
         return DistrictDetailPage(districtId: id);
+      },
+    ),
+    GoRoute(
+      path: '/activity/:id',
+      builder: (context, state) {
+        final id = int.tryParse(state.pathParameters['id'] ?? '1') ?? 1;
+        return ActivityDetailPage(activityId: id);
       },
     ),
   ],

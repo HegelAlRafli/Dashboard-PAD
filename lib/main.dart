@@ -7,12 +7,7 @@ import 'package:dashboard_pad/core/theme/theme_cubit.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    BlocProvider(
-      create: (_) => ThemeCubit(),
-      child: const MyApp(),
-    ),
-  );
+  runApp(BlocProvider(create: (_) => ThemeCubit(), child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -30,7 +25,7 @@ class MyApp extends StatelessWidget {
             title: 'Dashboard PAD',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
+            darkTheme: AppTheme.light(),
             themeMode: themeMode,
             routerConfig: appRouter,
           ),
