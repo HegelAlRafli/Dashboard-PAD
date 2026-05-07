@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
             title: 'Dashboard PAD',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
-            darkTheme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
             themeMode: themeMode,
             routerConfig: appRouter,
           ),
