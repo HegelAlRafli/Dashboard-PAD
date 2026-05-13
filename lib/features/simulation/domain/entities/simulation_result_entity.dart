@@ -1,18 +1,26 @@
 import 'package:equatable/equatable.dart';
 
-class SimulationResultEntity extends Equatable {
-  const SimulationResultEntity({
-    required this.baseRevenue,
-    required this.percentage,
+class TaxSimulationResultEntity extends Equatable {
+  const TaxSimulationResultEntity({
+    required this.totalNjkp,
+    required this.currentRevenue,
+    required this.estimatedNewRevenue,
     required this.additionalRevenue,
-    required this.newTotalRevenue,
+    required this.newTaxRate,
   });
 
-  final double baseRevenue;
-  final double percentage;
+  final double totalNjkp;
+  final double currentRevenue;
+  final double estimatedNewRevenue;
   final double additionalRevenue;
-  final double newTotalRevenue;
+  final double newTaxRate;
 
   @override
-  List<Object?> get props => [baseRevenue, percentage, additionalRevenue, newTotalRevenue];
+  List<Object?> get props => [
+        totalNjkp,
+        currentRevenue,
+        estimatedNewRevenue,
+        additionalRevenue,
+        newTaxRate,
+      ];
 }

@@ -174,10 +174,12 @@ class _PerformanceCard extends StatelessWidget {
   final DistrictDetailEntity detail;
 
   Color get _pctColor {
-    if (detail.percentage >= 100)
+    if (detail.percentage >= 100) {
       return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
-    if (detail.percentage >= 85)
+    }
+    if (detail.percentage >= 85) {
       return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+    }
     return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
   }
 
@@ -442,8 +444,9 @@ class _MonthlyTrendCard extends StatelessWidget {
                       interval: 1,
                       getTitlesWidget: (v, _) {
                         final i = v.toInt();
-                        if (i < 0 || i >= months.length)
+                        if (i < 0 || i >= months.length) {
                           return const SizedBox.shrink();
+                        }
                         return Text(
                           months[i],
                           style: TextStyle(fontSize: 11, color: labelColor),

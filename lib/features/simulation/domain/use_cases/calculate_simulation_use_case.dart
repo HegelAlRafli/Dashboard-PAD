@@ -1,19 +1,30 @@
 import 'package:dashboard_pad/features/simulation/domain/entities/simulation_result_entity.dart';
+import 'package:dashboard_pad/features/dashboard/domain/repositories/dashboard_repository.dart';
 
 class CalculateSimulationUseCase {
   const CalculateSimulationUseCase();
 
-  static const double _baseRevenue = 30500000000; // 30.5 Miliar
+  TaxSimulationResultEntity call({
+    required List<SpptRowEntity> spptRows,
+    required double newTaxRate,
+  }) {
+    double totalNjkp = 0;
+    double currentRevenue = 0;
 
-  SimulationResultEntity call(double percentage) {
-    final additionalRevenue = _baseRevenue * (percentage / 100);
-    final newTotalRevenue = _baseRevenue + additionalRevenue;
+    for (final row in spptRows) {
+      totalNjkp += row.njkpSppt;
+      currentRevenue += row.pbbYgHarusDibayarSppt;
+    }
 
-    return SimulationResultEntity(
-      baseRevenue: _baseRevenue,
-      percentage: percentage,
+    final estimatedNewRevenue = totalNjkp * (newTaxRate / 100);
+    final additionalRevenue = estimatedNewRevenue - currentRevenue;
+
+    return TaxSimulationResultEntity(
+      totalNjkp: totalNjkp,
+      currentRevenue: currentRevenue,
+      estimatedNewRevenue: estimatedNewRevenue,
       additionalRevenue: additionalRevenue,
-      newTotalRevenue: newTotalRevenue,
+      newTaxRate: newTaxRate,
     );
   }
 }
