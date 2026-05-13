@@ -1,4 +1,5 @@
 enum DistrictStatus { excellent, good, warning, poor }
+
 enum DistrictTrend { up, down }
 
 class DistrictEntity {
@@ -33,15 +34,20 @@ class DistrictEntity {
 
   String get statusLabel {
     switch (status) {
-      case DistrictStatus.excellent: return 'Sangat Baik';
-      case DistrictStatus.good:      return 'Baik';
-      case DistrictStatus.warning:   return 'Perlu Perhatian';
-      case DistrictStatus.poor:      return 'Tertinggal';
+      case DistrictStatus.excellent:
+        return 'Sangat Baik';
+      case DistrictStatus.good:
+        return 'Baik';
+      case DistrictStatus.warning:
+        return 'Perlu Perhatian';
+      case DistrictStatus.poor:
+        return 'Tertinggal';
     }
   }
 
   static String _formatRupiah(double val) {
-    if (val >= 1000000000) return 'Rp ${(val / 1000000000).toStringAsFixed(2)}M';
+    if (val >= 1000000000)
+      return 'Rp ${(val / 1000000000).toStringAsFixed(2)}M';
     if (val >= 1000000) return 'Rp ${(val / 1000000).toStringAsFixed(1)}Jt';
     return 'Rp ${val.toStringAsFixed(0)}';
   }

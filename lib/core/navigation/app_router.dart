@@ -33,7 +33,7 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/district/:id',
       builder: (context, state) {
-        final id = int.tryParse(state.pathParameters['id'] ?? '1') ?? 1;
+        final id = state.pathParameters['id'] ?? '71_010';
         return DistrictDetailPage(districtId: id);
       },
     ),

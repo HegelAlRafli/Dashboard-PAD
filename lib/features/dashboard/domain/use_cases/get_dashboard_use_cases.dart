@@ -12,8 +12,8 @@ abstract final class DashboardConstants {
   /// Total ketiganya = 1.124.000.000
   static const Map<String, double> targetPerKecamatan = {
     // Jika aplikasi hanya memfilter Dati2 "71" (Denpasar):
-    '010': 624000000, // 624 Juta (Denpasar Selatan)
-    '020': 500000000, // 500 Juta (Denpasar Timur)
+    // '010': 624000000, // 624 Juta (Denpasar Selatan)
+    // '020': 500000000, // 500 Juta (Denpasar Timur)
     /* CATATAN: Jika kamu mengambil data Dati2 "72" (Kuta) juga,
     key '010' di atas akan bertabrakan dengan Kuta. 
     Saran: Ubah key Map ini menggunakan format "kdDati2_kdKecamatan", contoh:
@@ -21,6 +21,9 @@ abstract final class DashboardConstants {
     '71_020': 400000000, // Denpasar Timur
     '72_010': 224000000, // Kuta
     */
+    '71_010': 500000000, // Denpasar Selatan
+    '71_020': 400000000, // Denpasar Timur
+    '72_010': 224000000, // Kuta
   };
 
   /// Default jika kode kecamatan tidak ada di Map atas.
@@ -125,7 +128,7 @@ class GetDistrictPerformanceUseCase {
     required List<String> kdDati2List,
   }) async {
     final rows = await _repo.getPaidSpptRows(thnPajak);
-    
+
     final List<KecamatanEntity> allKecamatan = [];
     for (final dati2 in kdDati2List) {
       try {
@@ -145,7 +148,8 @@ class GetDistrictPerformanceUseCase {
 
     // Map nama kecamatan
     final Map<String, String> nameMap = {
-      for (final k in allKecamatan) '${k.kdDati2}_${k.kdKecamatan}': k.nmKecamatan,
+      for (final k in allKecamatan)
+        '${k.kdDati2}_${k.kdKecamatan}': k.nmKecamatan,
     };
 
     // Build entity list
@@ -154,7 +158,7 @@ class GetDistrictPerformanceUseCase {
       final parts = key.split('_');
       final kdKecamatan = parts.length > 1 ? parts[1] : key;
       final collected = entry.value;
-      
+
       final target =
           DashboardConstants.targetPerKecamatan[key] ??
           DashboardConstants.defaultTargetKecamatan;

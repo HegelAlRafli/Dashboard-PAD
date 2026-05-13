@@ -437,7 +437,7 @@ class _DistrictCard extends StatelessWidget {
         isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFF3F4F6);
 
     return GestureDetector(
-      onTap: () => context.push('/district/${district.id}'),
+      onTap: () => context.push('/district/${district.compositeKey}'),
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(

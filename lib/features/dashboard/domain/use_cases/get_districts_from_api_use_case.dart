@@ -57,7 +57,7 @@ class GetDistrictsFromApiUseCase {
       // SpptRowEntity tidak menyimpan nmWp, tapi kita bisa count distinct dari tglTerbitSppt+noUrut
       // Untuk distinct WP yang akurat, tambahkan kdKelurahan_noUrut sebagai proxy unique WP
       wpUnique[key]!.add(
-        row.nmWpSppt,
+        row.nmWp,
       ); // placeholder: nanti bisa diganti nmWp jika model diupdate
     }
 
