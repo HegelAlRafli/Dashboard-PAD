@@ -7,12 +7,9 @@ import 'package:dashboard_pad/features/operational/presentation/pages/activity_d
 import 'package:dashboard_pad/features/notifications/presentation/pages/notifications_page.dart';
 
 final appRouter = GoRouter(
-  initialLocation: '/login',
+  initialLocation: '/',
   routes: [
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const LoginPage(),
-    ),
+    GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
     GoRoute(
       path: '/',
       builder: (context, state) => const MainScaffold(initialIndex: 0),
