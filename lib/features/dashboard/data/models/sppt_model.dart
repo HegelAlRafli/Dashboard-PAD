@@ -7,17 +7,19 @@ class SpptRowModel extends SpptRowEntity {
     required super.kdKecamatan,
     required super.pbbYgHarusDibayarSppt,
     required super.tglTerbitSppt,
+    required super.nmWpSppt,
   });
 
   factory SpptRowModel.fromJson(Map<String, dynamic> json) {
     return SpptRowModel(
       kdDati2: (json['kdDati2'] as String? ?? '').trim(),
       kdKecamatan: (json['kdKecamatan'] as String? ?? '').trim(),
-      pbbYgHarusDibayarSppt:
-          _toDouble(json['pbbYgHarusDibayarSppt']),
-      tglTerbitSppt: json['tglTerbitSppt'] as String? ??
+      pbbYgHarusDibayarSppt: _toDouble(json['pbbYgHarusDibayarSppt']),
+      tglTerbitSppt:
+          json['tglTerbitSppt'] as String? ??
           json['tglCetakSppt'] as String? ??
           '1970-01-01',
+      nmWpSppt: json['nmWpSppt'] as String? ?? json['nmWp'] as String? ?? '',
     );
   }
 
@@ -30,10 +32,7 @@ class SpptRowModel extends SpptRowEntity {
 
 /// Response wrapper untuk endpoint `/sppt/list`.
 class SpptListResponse {
-  const SpptListResponse({
-    required this.rows,
-    required this.total,
-  });
+  const SpptListResponse({required this.rows, required this.total});
 
   final List<SpptRowModel> rows;
   final int total;

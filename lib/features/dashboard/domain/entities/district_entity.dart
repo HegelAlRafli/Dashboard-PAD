@@ -4,6 +4,8 @@ enum DistrictTrend { up, down }
 class DistrictEntity {
   const DistrictEntity({
     required this.id,
+    required this.kdDati2,
+    required this.kdKecamatan,
     required this.name,
     required this.target,
     required this.collected,
@@ -15,6 +17,8 @@ class DistrictEntity {
   });
 
   final int id;
+  final String kdDati2;
+  final String kdKecamatan;
   final String name;
   final double target;
   final double collected;
@@ -23,6 +27,9 @@ class DistrictEntity {
   final int taxpayers;
   final int properties;
   final DistrictTrend trend;
+
+  /// Composite key untuk lookup target per kecamatan: e.g. "71_010"
+  String get compositeKey => '${kdDati2}_$kdKecamatan';
 
   String get statusLabel {
     switch (status) {
@@ -33,9 +40,12 @@ class DistrictEntity {
     }
   }
 
-  String get collectedFormatted =>
-      'Rp ${(collected / 1000000000).toStringAsFixed(2)}M';
+  static String _formatRupiah(double val) {
+    if (val >= 1000000000) return 'Rp ${(val / 1000000000).toStringAsFixed(2)}M';
+    if (val >= 1000000) return 'Rp ${(val / 1000000).toStringAsFixed(1)}Jt';
+    return 'Rp ${val.toStringAsFixed(0)}';
+  }
 
-  String get targetFormatted =>
-      'Rp ${(target / 1000000000).toStringAsFixed(2)}M';
+  String get collectedFormatted => _formatRupiah(collected);
+  String get targetFormatted => _formatRupiah(target);
 }

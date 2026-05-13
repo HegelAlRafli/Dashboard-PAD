@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:dashboard_pad/features/dashboard/data/repositories/district_repository_impl.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:dashboard_pad/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:dashboard_pad/features/dashboard/domain/entities/dashboard_entities.dart';
 import 'package:dashboard_pad/features/dashboard/domain/entities/district_entity.dart';
-import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_districts_use_case.dart';
+import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_districts_from_api_use_case.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/bloc/districts_bloc.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/bloc/districts_event_state.dart';
 
@@ -14,9 +16,10 @@ class DistrictsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final repo = DashboardRepositoryImpl();
     return BlocProvider(
       create: (_) => DistrictsBloc(
-        getDistrictsUseCase: GetDistrictsUseCase(const DistrictRepositoryImpl()),
+        getDistrictsUseCase: GetDistrictsFromApiUseCase(repo),
       )..add(const DistrictsFetchRequested()),
       child: const _DistrictsView(),
     );
@@ -54,21 +57,28 @@ class _DistrictsViewState extends State<_DistrictsView> {
           Expanded(
             child: BlocBuilder<DistrictsBloc, DistrictsState>(
               builder: (context, state) {
-                if (state.isLoading) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      color: isDark
-                          ? const Color(0xFF00E5FF)
-                          : const Color(0xFF1A56DB),
-                    ),
-                  );
-                }
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _SummaryStats(districts: state.allDistricts, isDark: isDark),
+
+                      // ── SHIMMER: Summary Stats ──────────────────────────────
+                      // Bungkus _SummaryStats dengan kondisi di bawah:
+                      // Jika state.isLoading → tampilkan shimmer row berisi 3 kotak.
+                      // Jika state.status == success → tampilkan _SummaryStats.
+                      if (state.isLoading)
+                        _ShimmerRow(isDark: isDark)
+                      else if (state.status == FetchStatus.failure)
+                        _ErrorBanner(isDark: isDark, message: state.error ?? 'Gagal memuat data')
+                      else
+                        _SummaryStats(
+                          isDark: isDark,
+                          totalKecamatan: state.totalKecamatan,
+                          aboveTargetCount: state.aboveTargetCount,
+                          belowTargetCount: state.belowTargetCount,
+                        ),
+
                       const SizedBox(height: 20),
                       _SearchFilterRow(
                         isDark: isDark,
@@ -80,11 +90,18 @@ class _DistrictsViewState extends State<_DistrictsView> {
                         onFilterTap: () => _showFilterDialog(context, state, isDark),
                       ),
                       const SizedBox(height: 20),
-                      _DistrictsList(
-                        isDark: isDark,
-                        districts: state.filtered,
-                        searchQuery: state.searchQuery,
-                      ),
+
+                      // ── SHIMMER: District Cards ─────────────────────────────
+                      // Jika loading → tampilkan 4 buah shimmer card.
+                      // Jika loaded → tampilkan _DistrictsList normal.
+                      if (state.isLoading)
+                        _ShimmerCards(isDark: isDark)
+                      else
+                        _DistrictsList(
+                          isDark: isDark,
+                          districts: state.filtered,
+                          searchQuery: state.searchQuery,
+                        ),
                     ],
                   ),
                 );
@@ -159,30 +176,35 @@ class _AppBar extends StatelessWidget {
 // ── Summary Stats ─────────────────────────────────────────────────────────────
 
 class _SummaryStats extends StatelessWidget {
-  const _SummaryStats({required this.districts, required this.isDark});
-  final List<DistrictEntity> districts;
+  const _SummaryStats({
+    required this.isDark,
+    required this.totalKecamatan,
+    required this.aboveTargetCount,
+    required this.belowTargetCount,
+  });
   final bool isDark;
+  final int totalKecamatan;
+  final int aboveTargetCount;
+  final int belowTargetCount;
 
   @override
   Widget build(BuildContext context) {
-    final aboveTarget = districts.where((d) => d.percentage >= 100).length;
-    final poor = districts.where((d) => d.status == DistrictStatus.poor).length;
     final labelColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
 
     return Row(
       children: [
         Expanded(child: _StatCard(isDark: isDark, label: 'Total Kecamatan',
-            value: '${districts.isEmpty ? 8 : districts.length}',
+            value: '$totalKecamatan',
             valueColor: isDark ? Colors.white : const Color(0xFF111827),
             labelColor: labelColor)),
         const SizedBox(width: 12),
         Expanded(child: _StatCard(isDark: isDark, label: 'Di Atas Target',
-            value: '$aboveTarget',
+            value: '$aboveTargetCount',
             valueColor: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
             labelColor: labelColor)),
         const SizedBox(width: 12),
         Expanded(child: _StatCard(isDark: isDark, label: 'Tertinggal',
-            value: '$poor',
+            value: '$belowTargetCount',
             valueColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
             labelColor: labelColor)),
       ],
@@ -539,6 +561,84 @@ class _DistrictCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ── Shimmer Widgets ───────────────────────────────────────────────────────────
+
+class _ShimmerBox extends StatelessWidget {
+  const _ShimmerBox({required this.width, required this.height, this.radius = 12});
+  final double width, height, radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Shimmer.fromColors(
+      baseColor: isDark ? const Color(0xFF2A2A3A) : const Color(0xFFE0E0E0),
+      highlightColor: isDark ? const Color(0xFF3A3A4A) : const Color(0xFFF5F5F5),
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
+    );
+  }
+}
+
+class _ShimmerRow extends StatelessWidget {
+  const _ShimmerRow({required this.isDark});
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      Expanded(child: _ShimmerBox(width: double.infinity, height: 72, radius: 20)),
+      const SizedBox(width: 12),
+      Expanded(child: _ShimmerBox(width: double.infinity, height: 72, radius: 20)),
+      const SizedBox(width: 12),
+      Expanded(child: _ShimmerBox(width: double.infinity, height: 72, radius: 20)),
+    ]);
+  }
+}
+
+class _ShimmerCards extends StatelessWidget {
+  const _ShimmerCards({required this.isDark});
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: List.generate(4, (i) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: _ShimmerBox(width: double.infinity, height: 160, radius: 20),
+      )),
+    );
+  }
+}
+
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.isDark, required this.message});
+  final bool isDark;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFFEF4444).withValues(alpha: 0.10) : const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(children: [
+        const Icon(Icons.error_outline_rounded, size: 20, color: Color(0xFFEF4444)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(message,
+            style: const TextStyle(fontSize: 13, color: Color(0xFFEF4444)))),
+      ]),
     );
   }
 }

@@ -1,5 +1,6 @@
 // Domain entities – Dashboard PAD
 // Digunakan oleh seluruh lapisan Presentation.
+import 'package:dashboard_pad/features/dashboard/domain/entities/district_entity.dart';
 
 // ── Status enum (untuk progressive loading) ──────────────────────────────────
 
@@ -37,7 +38,8 @@ class MonthlyRevenueEntity {
   final double target;
 }
 
-// ── District Performance ──────────────────────────────────────────────────────
+// ── District Performance (dashboard mini-list) ─────────────────────────────────
+// DistrictStatus diimpor dari district_entity.dart untuk menghindari konflik.
 
 class DistrictPerformanceEntity {
   const DistrictPerformanceEntity({
@@ -56,8 +58,6 @@ class DistrictPerformanceEntity {
   final int percentage;   // (collected / target * 100).round()
   final DistrictStatus status;
 }
-
-enum DistrictStatus { excellent, good, warning, poor }
 
 // ── Kecamatan (dari API wilayah) ──────────────────────────────────────────────
 
