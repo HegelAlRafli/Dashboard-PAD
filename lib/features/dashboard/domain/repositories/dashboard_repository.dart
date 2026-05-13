@@ -27,6 +27,7 @@ class SpptRowEntity {
     required this.pbbYgHarusDibayarSppt,
     required this.tglTerbitSppt,
     required this.nmWp,
+    required this.njkpSppt,
   });
 
   final String kdDati2;
@@ -37,4 +38,5 @@ class SpptRowEntity {
 
   /// Format: "YYYY-MM-DD" – digunakan untuk grouping bulanan.
   final String tglTerbitSppt;
+  final double njkpSppt;
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dashboard_pad/features/simulation/domain/use_cases/calculate_simulation_use_case.dart';
 import 'package:dashboard_pad/features/simulation/presentation/bloc/simulation_bloc.dart';
 import 'package:dashboard_pad/features/simulation/presentation/bloc/simulation_event_state.dart';
+import 'package:dashboard_pad/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 
 // ── Entry-point ───────────────────────────────────────────────────────────────
 
@@ -14,7 +15,8 @@ class SimulationPage extends StatelessWidget {
     return BlocProvider(
       create: (_) => SimulationBloc(
         calculateSimulationUseCase: const CalculateSimulationUseCase(),
-      ),
+        repository: DashboardRepositoryImpl(),
+      )..add(const SimulationStarted()),
       child: const _SimulationView(),
     );
   }
@@ -72,11 +74,20 @@ class _AppBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           border: isDark
-              ? Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.10)))
+              ? Border(
+                  bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.10),
+                  ),
+                )
               : null,
           boxShadow: isDark
               ? null
-              : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8)],
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                  ),
+                ],
         ),
         child: Text(
           'Simulasi Kebijakan',
@@ -116,12 +127,19 @@ class _InputSection extends StatelessWidget {
             color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFE5E7EB),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.10)
+                  : const Color(0xFFE5E7EB),
               width: 2,
             ),
             boxShadow: isDark
                 ? null
-                : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 6,
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,11 +149,16 @@ class _InputSection extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Expanded(
-                    child: TextField(
+                    child: TextFormField(
+                      initialValue: '0.1',
                       onChanged: (val) {
-                        context.read<SimulationBloc>().add(SimulationPercentageChanged(val));
+                        context.read<SimulationBloc>().add(
+                          SimulationPercentageChanged(val),
+                        );
                       },
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       style: TextStyle(
                         fontSize: 48,
                         fontWeight: FontWeight.w600,
@@ -143,7 +166,12 @@ class _InputSection extends StatelessWidget {
                       ),
                       decoration: InputDecoration(
                         hintText: '0.00',
-                        hintStyle: TextStyle(color: isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF)),
+
+                        hintStyle: TextStyle(
+                          color: isDark
+                              ? const Color(0xFF6B7280)
+                              : const Color(0xFF9CA3AF),
+                        ),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
@@ -156,7 +184,9 @@ class _InputSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+                      color: isDark
+                          ? const Color(0xFF9CA3AF)
+                          : const Color(0xFF6B7280),
                     ),
                   ),
                 ],
@@ -166,7 +196,9 @@ class _InputSection extends StatelessWidget {
                 'Masukkan persentase perubahan tarif',
                 style: TextStyle(
                   fontSize: 14,
-                  color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+                  color: isDark
+                      ? const Color(0xFF9CA3AF)
+                      : const Color(0xFF6B7280),
                 ),
               ),
             ],
@@ -208,10 +240,20 @@ class _ResultCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-            border: isDark ? Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.30)) : null,
+            border: isDark
+                ? Border.all(
+                    color: const Color(0xFF00E5FF).withValues(alpha: 0.30),
+                  )
+                : null,
             boxShadow: isDark
                 ? null
-                : [const BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))],
+                : [
+                    const BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 10,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +276,7 @@ class _ResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Berdasarkan pendapatan dasar Rp 30,5 miliar',
+                'Berdasarkan total pendapatan PBB saat ini',
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.white.withValues(alpha: 0.7),
@@ -262,26 +304,43 @@ class _CalculationAccordion extends StatelessWidget {
         final res = state.result;
         if (res == null) return const SizedBox.shrink();
 
-        final baseM = (res.baseRevenue / 1000000000).toStringAsFixed(1);
+        final totalNjkpM = (res.totalNjkp / 1000000000).toStringAsFixed(2);
+        final currentRevJt = (res.currentRevenue / 1000000).toStringAsFixed(2);
         final addJt = (res.additionalRevenue / 1000000).toStringAsFixed(2);
-        final totalJt = (res.newTotalRevenue / 1000000).toStringAsFixed(2);
+        final estNewRevJt = (res.estimatedNewRevenue / 1000000).toStringAsFixed(
+          2,
+        );
 
         return Container(
           decoration: BoxDecoration(
             color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-            boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+            border: isDark
+                ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+                : null,
+            boxShadow: isDark
+                ? null
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 6,
+                    ),
+                  ],
           ),
           child: Column(
             children: [
               GestureDetector(
                 onTap: () {
-                  context.read<SimulationBloc>().add(const SimulationAccordionToggled());
+                  context.read<SimulationBloc>().add(
+                    const SimulationAccordionToggled(),
+                  );
                 },
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -290,7 +349,9 @@ class _CalculationAccordion extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white : const Color(0xFF111827),
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF111827),
                         ),
                       ),
                       AnimatedRotation(
@@ -299,7 +360,9 @@ class _CalculationAccordion extends StatelessWidget {
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 24,
-                          color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+                          color: isDark
+                              ? const Color(0xFF9CA3AF)
+                              : const Color(0xFF6B7280),
                         ),
                       ),
                     ],
@@ -312,33 +375,67 @@ class _CalculationAccordion extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                   child: Column(
                     children: [
-                      _CalcRow(isDark: isDark, label: 'Pendapatan Dasar', value: 'Rp ${baseM}M', isBold: true),
-                      _CalcRow(isDark: isDark, label: 'Perubahan Tarif', value: '${res.percentage}%', isBold: true),
+                      _CalcRow(
+                        isDark: isDark,
+                        label: 'Total NJKP',
+                        value: 'Rp $totalNjkpM Miliar',
+                        isBold: true,
+                      ),
+                      _CalcRow(
+                        isDark: isDark,
+                        label: 'Pendapatan Saat Ini',
+                        value: 'Rp $currentRevJt Juta',
+                        isBold: true,
+                      ),
+                      _CalcRow(
+                        isDark: isDark,
+                        label: 'Tarif Baru',
+                        value: '${res.newTaxRate}%',
+                        isBold: true,
+                      ),
                       _CalcRow(
                         isDark: isDark,
                         label: 'Pendapatan Tambahan',
                         value: 'Rp $addJt Juta',
                         isBold: true,
-                        valueColor: isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB),
+                        valueColor: isDark
+                            ? const Color(0xFF00E5FF)
+                            : const Color(0xFF1A56DB),
                       ),
                       const SizedBox(height: 12),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF9FAFB),
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.05)
+                              : const Color(0xFFF9FAFB),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('Total Pendapatan',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600, color: isDark ? Colors.white : const Color(0xFF111827))),
-                            Text('Rp $totalJt Juta',
-                                style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: isDark ? Colors.white : const Color(0xFF111827))),
+                            Text(
+                              'Estimasi Pendapatan Baru',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF111827),
+                              ),
+                            ),
+                            Text(
+                              'Rp $estNewRevJt Juta',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF111827),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -346,9 +443,16 @@ class _CalculationAccordion extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF3B82F6).withValues(alpha: 0.10) : const Color(0xFFEFF6FF),
+                          color: isDark
+                              ? const Color(0xFF3B82F6).withValues(alpha: 0.10)
+                              : const Color(0xFFEFF6FF),
                           border: Border.all(
-                              color: isDark ? const Color(0xFF60A5FA).withValues(alpha: 0.20) : Colors.transparent),
+                            color: isDark
+                                ? const Color(
+                                    0xFF60A5FA,
+                                  ).withValues(alpha: 0.20)
+                                : Colors.transparent,
+                          ),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text.rich(
@@ -357,22 +461,33 @@ class _CalculationAccordion extends StatelessWidget {
                               TextSpan(
                                 text: 'Rumus:\n',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.w600, color: isDark ? Colors.white : const Color(0xFF111827)),
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF111827),
+                                ),
                               ),
-                              const TextSpan(text: 'Pendapatan Tambahan = Pendapatan Dasar × (Perubahan Tarif / 100)'),
+                              const TextSpan(
+                                text:
+                                    'Estimasi Baru = NJKP × (Tarif Baru / 100)\nTambahan = Estimasi Baru - Pendapatan Saat Ini',
+                              ),
                             ],
                           ),
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.6,
-                            color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF4B5563),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                crossFadeState: isOpen ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                crossFadeState: isOpen
+                    ? CrossFadeState.showSecond
+                    : CrossFadeState.showFirst,
                 duration: const Duration(milliseconds: 200),
               ),
             ],
@@ -402,18 +517,32 @@ class _CalcRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFF3F4F6))),
+        border: Border(
+          bottom: BorderSide(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.10)
+                : const Color(0xFFF3F4F6),
+          ),
+        ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: 14, color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563))),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+            ),
+          ),
           Text(
             value,
             style: TextStyle(
               fontSize: 14,
               fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
-              color: valueColor ?? (isDark ? Colors.white : const Color(0xFF111827)),
+              color:
+                  valueColor ??
+                  (isDark ? Colors.white : const Color(0xFF111827)),
             ),
           ),
         ],

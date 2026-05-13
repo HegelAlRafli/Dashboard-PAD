@@ -9,6 +9,7 @@ class SpptRowModel extends SpptRowEntity {
     required super.pbbYgHarusDibayarSppt,
     required super.tglTerbitSppt,
     required super.nmWp,
+    required super.njkpSppt,
   });
 
   factory SpptRowModel.fromJson(Map<String, dynamic> json) {
@@ -22,6 +23,7 @@ class SpptRowModel extends SpptRowEntity {
           json['tglCetakSppt'] as String? ??
           '1970-01-01',
       nmWp: json['nmWpSppt'] as String? ?? json['nmWp'] as String? ?? '',
+      njkpSppt: _toDouble(json['njkpSppt']),
     );
   }
 
