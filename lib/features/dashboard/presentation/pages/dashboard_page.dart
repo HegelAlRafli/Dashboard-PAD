@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:dashboard_pad/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:dashboard_pad/features/dashboard/domain/entities/dashboard_entities.dart';
+import 'package:dashboard_pad/features/dashboard/domain/entities/district_entity.dart';
 import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_dashboard_use_cases.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/bloc/dashboard_bloc.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/bloc/dashboard_event_state.dart';

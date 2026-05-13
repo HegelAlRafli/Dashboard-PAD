@@ -10,9 +10,7 @@ abstract interface class DashboardRepository {
   Future<int> getUnpaidWpCount(int thnPajak);
 
   /// Mengambil daftar kecamatan dari wilayah API.
-  Future<List<KecamatanEntity>> getKecamatanList({
-    required String kdDati2,
-  });
+  Future<List<KecamatanEntity>> getKecamatanList({required String kdDati2});
 }
 
 /// Row SPPT individual — digunakan oleh lapisan Domain untuk kalkulasi.
@@ -22,11 +20,13 @@ class SpptRowEntity {
     required this.kdKecamatan,
     required this.pbbYgHarusDibayarSppt,
     required this.tglTerbitSppt,
+    required this.nmWpSppt,
   });
 
   final String kdDati2;
   final String kdKecamatan;
   final double pbbYgHarusDibayarSppt;
+  final String nmWpSppt;
 
   /// Format: "YYYY-MM-DD" – digunakan untuk grouping bulanan.
   final String tglTerbitSppt;

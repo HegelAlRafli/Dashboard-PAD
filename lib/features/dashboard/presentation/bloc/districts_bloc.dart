@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dashboard_pad/features/dashboard/domain/entities/dashboard_entities.dart';
 import 'package:dashboard_pad/features/dashboard/domain/entities/district_entity.dart';
-import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_districts_use_case.dart';
+import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_districts_from_api_use_case.dart';
 import 'districts_event_state.dart';
 
 class DistrictsBloc extends Bloc<DistrictsEvent, DistrictsState> {
-  DistrictsBloc({required GetDistrictsUseCase getDistrictsUseCase})
+  DistrictsBloc({required GetDistrictsFromApiUseCase getDistrictsUseCase})
       : _getDistricts = getDistrictsUseCase,
         super(const DistrictsState()) {
     on<DistrictsFetchRequested>(_onFetch);
@@ -12,22 +13,31 @@ class DistrictsBloc extends Bloc<DistrictsEvent, DistrictsState> {
     on<DistrictsFilterChanged>(_onFilter);
   }
 
-  final GetDistrictsUseCase _getDistricts;
+  final GetDistrictsFromApiUseCase _getDistricts;
 
   Future<void> _onFetch(
     DistrictsFetchRequested event,
     Emitter<DistrictsState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(status: FetchStatus.loading));
     try {
-      final list = await _getDistricts();
+      final list = await _getDistricts(
+        thnPajak: 2025,
+        kdDati2List: ['71', '72'],
+      );
       emit(state.copyWith(
+        status: FetchStatus.success,
         allDistricts: list,
         filtered: list,
-        isLoading: false,
+        totalKecamatan: list.length,
+        aboveTargetCount: list.where((d) => d.percentage >= 100).length,
+        belowTargetCount: list.where((d) => d.percentage < 100).length,
       ));
     } catch (e) {
-      emit(state.copyWith(isLoading: false, error: e.toString()));
+      emit(state.copyWith(
+        status: FetchStatus.failure,
+        error: e.toString(),
+      ));
     }
   }
 
@@ -52,8 +62,7 @@ class DistrictsBloc extends Bloc<DistrictsEvent, DistrictsState> {
   ) {
     return all.where((d) {
       final matchesSearch = d.name.toLowerCase().contains(query.toLowerCase());
-      final matchesFilter = filter == 'all' ||
-          d.status.name == filter; // e.g. 'excellent' == DistrictStatus.excellent.name
+      final matchesFilter = filter == 'all' || d.status.name == filter;
       return matchesSearch && matchesFilter;
     }).toList();
   }

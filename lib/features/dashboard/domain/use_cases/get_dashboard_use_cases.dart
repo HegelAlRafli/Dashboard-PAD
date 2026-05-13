@@ -1,4 +1,5 @@
 import 'package:dashboard_pad/features/dashboard/domain/entities/dashboard_entities.dart';
+import 'package:dashboard_pad/features/dashboard/domain/entities/district_entity.dart';
 import 'package:dashboard_pad/features/dashboard/domain/repositories/dashboard_repository.dart';
 
 /// Konstanta & helper kalkulasi Dashboard.
