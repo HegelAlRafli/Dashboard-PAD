@@ -1,4 +1,30 @@
-// Data statis dashboard — diganti dengan entity dari API nanti.
+// Domain entities – Dashboard PAD
+// Digunakan oleh seluruh lapisan Presentation.
+
+// ── Status enum (untuk progressive loading) ──────────────────────────────────
+
+enum FetchStatus { initial, loading, success, failure }
+
+// ── Summary ───────────────────────────────────────────────────────────────────
+
+class DashboardSummaryEntity {
+  const DashboardSummaryEntity({
+    required this.totalPendapatan,
+    required this.capaianPersen,
+    required this.wpBelumBayar,
+  });
+
+  /// Jumlah `pbbYgHarusDibayarSppt` dari seluruh rows yang sudah dibayar.
+  final double totalPendapatan;
+
+  /// (totalPendapatan / TARGET_APBD) * 100
+  final double capaianPersen;
+
+  /// Field `total` dari response WP belum bayar (statusPembayaran: "0").
+  final int wpBelumBayar;
+}
+
+// ── Monthly Chart ─────────────────────────────────────────────────────────────
 
 class MonthlyRevenueEntity {
   const MonthlyRevenueEntity({
@@ -6,20 +32,42 @@ class MonthlyRevenueEntity {
     required this.revenue,
     required this.target,
   });
-  final String month;
+  final String month;  // contoh: 'Jan'
   final double revenue;
   final double target;
 }
 
+// ── District Performance ──────────────────────────────────────────────────────
+
 class DistrictPerformanceEntity {
   const DistrictPerformanceEntity({
+    required this.kdKecamatan,
     required this.name,
+    required this.collected,
+    required this.target,
     required this.percentage,
     required this.status,
   });
+
+  final String kdKecamatan;
   final String name;
-  final int percentage;
+  final double collected;
+  final double target;
+  final int percentage;   // (collected / target * 100).round()
   final DistrictStatus status;
 }
 
 enum DistrictStatus { excellent, good, warning, poor }
+
+// ── Kecamatan (dari API wilayah) ──────────────────────────────────────────────
+
+class KecamatanEntity {
+  const KecamatanEntity({
+    required this.kdDati2,
+    required this.kdKecamatan,
+    required this.nmKecamatan,
+  });
+  final String kdDati2;
+  final String kdKecamatan;
+  final String nmKecamatan;
+}
