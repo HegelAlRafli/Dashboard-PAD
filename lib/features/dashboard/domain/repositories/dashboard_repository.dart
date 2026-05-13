@@ -11,22 +11,29 @@ abstract interface class DashboardRepository {
 
   /// Mengambil daftar kecamatan dari wilayah API.
   Future<List<KecamatanEntity>> getKecamatanList({required String kdDati2});
+
+  /// Mengambil daftar kelurahan dari wilayah API.
+  Future<List<KelurahanEntity>> getKelurahanList({
+    required String kdDati2,
+    required String kdKecamatan,
+  });
 }
 
-/// Row SPPT individual — digunakan oleh lapisan Domain untuk kalkulasi.
 class SpptRowEntity {
   const SpptRowEntity({
     required this.kdDati2,
     required this.kdKecamatan,
+    required this.kdKelurahan,
     required this.pbbYgHarusDibayarSppt,
     required this.tglTerbitSppt,
-    required this.nmWpSppt,
+    required this.nmWp,
   });
 
   final String kdDati2;
   final String kdKecamatan;
+  final String kdKelurahan;
   final double pbbYgHarusDibayarSppt;
-  final String nmWpSppt;
+  final String nmWp;
 
   /// Format: "YYYY-MM-DD" – digunakan untuk grouping bulanan.
   final String tglTerbitSppt;

@@ -2,7 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:dashboard_pad/features/dashboard/data/repositories/district_detail_repository_impl.dart';
+import 'package:dashboard_pad/features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import 'package:dashboard_pad/features/dashboard/domain/entities/district_detail_entity.dart';
 import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_district_detail_use_case.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/bloc/district_detail_bloc.dart';
@@ -12,15 +12,13 @@ import 'package:dashboard_pad/features/dashboard/presentation/bloc/district_deta
 
 class DistrictDetailPage extends StatelessWidget {
   const DistrictDetailPage({super.key, required this.districtId});
-  final int districtId;
+  final String districtId; // This is now compositeKey, e.g. "71_010"
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => DistrictDetailBloc(
-        getDistrictDetail: GetDistrictDetailUseCase(
-          const DistrictDetailRepositoryImpl(),
-        ),
+        getDistrictDetail: GetDistrictDetailUseCase(DashboardRepositoryImpl()),
       )..add(DistrictDetailFetchRequested(districtId)),
       child: const _DistrictDetailView(),
     );
@@ -43,51 +41,67 @@ class _DistrictDetailView extends StatelessWidget {
         builder: (context, state) {
           return switch (state) {
             DistrictDetailInitial() || DistrictDetailLoading() => Scaffold(
-                backgroundColor: bg,
-                body: Column(children: [
-                  _AppBar(isDark: isDark, title: ''),
-                  Expanded(child: Center(
-                    child: CircularProgressIndicator(
-                      color: isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB),
-                    ),
-                  )),
-                ]),
-              ),
-            DistrictDetailFailure(:final message) => Scaffold(
-                backgroundColor: bg,
-                body: Column(children: [
-                  _AppBar(isDark: isDark, title: 'Error'),
-                  Expanded(child: Center(
-                    child: Text(message, style: TextStyle(
-                      color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
-                    )),
-                  )),
-                ]),
-              ),
-            DistrictDetailLoaded(:final detail) => Column(
+              backgroundColor: bg,
+              body: Column(
                 children: [
-                  _AppBar(isDark: isDark, title: detail.name),
+                  _AppBar(isDark: isDark, title: ''),
+                  // TODO: Shimmer
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _PerformanceCard(isDark: isDark, detail: detail),
-                          const SizedBox(height: 20),
-                          _StatsGrid(isDark: isDark, detail: detail),
-                          const SizedBox(height: 20),
-                          _MonthlyTrendCard(isDark: isDark, detail: detail),
-                          const SizedBox(height: 20),
-                          _PropertyTypesCard(isDark: isDark, detail: detail),
-                          const SizedBox(height: 20),
-                          _TopAreasCard(isDark: isDark, detail: detail),
-                        ],
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: isDark
+                            ? const Color(0xFF00E5FF)
+                            : const Color(0xFF1A56DB),
                       ),
                     ),
                   ),
                 ],
               ),
+            ),
+            DistrictDetailFailure(:final message) => Scaffold(
+              backgroundColor: bg,
+              body: Column(
+                children: [
+                  _AppBar(isDark: isDark, title: 'Error'),
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        message,
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFF9CA3AF)
+                              : const Color(0xFF4B5563),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            DistrictDetailLoaded(:final detail) => Column(
+              children: [
+                _AppBar(isDark: isDark, title: detail.name),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PerformanceCard(isDark: isDark, detail: detail),
+                        const SizedBox(height: 20),
+                        _StatsGrid(isDark: isDark, detail: detail),
+                        const SizedBox(height: 20),
+                        _MonthlyTrendCard(isDark: isDark, detail: detail),
+                        const SizedBox(height: 20),
+                        _PropertyTypesCard(isDark: isDark, detail: detail),
+                        const SizedBox(height: 20),
+                        _TopAreasCard(isDark: isDark, detail: detail),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           };
         },
       ),
@@ -111,24 +125,39 @@ class _AppBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           border: isDark
-              ? Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.10)))
+              ? Border(
+                  bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.10),
+                  ),
+                )
               : null,
           boxShadow: isDark
               ? null
-              : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8)],
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                  ),
+                ],
         ),
         child: Row(
           children: [
             GestureDetector(
               onTap: () => context.pop(),
-              child: Icon(Icons.arrow_back_ios_new_rounded, size: 20,
-                  color: isDark ? Colors.white : const Color(0xFF111827)),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 20,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
             ),
             const SizedBox(width: 12),
             Text(
               title,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF111827)),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
             ),
           ],
         ),
@@ -145,8 +174,10 @@ class _PerformanceCard extends StatelessWidget {
   final DistrictDetailEntity detail;
 
   Color get _pctColor {
-    if (detail.percentage >= 100) return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
-    if (detail.percentage >= 85)  return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+    if (detail.percentage >= 100)
+      return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
+    if (detail.percentage >= 85)
+      return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
     return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
   }
 
@@ -154,11 +185,19 @@ class _PerformanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isUp = detail.trend == 'up';
     final trendBg = isUp
-        ? (isDark ? const Color(0xFF10B981).withValues(alpha: 0.10) : const Color(0xFFF0FDF4))
-        : (isDark ? const Color(0xFFEF4444).withValues(alpha: 0.10) : const Color(0xFFFEF2F2));
+        ? (isDark
+              ? const Color(0xFF10B981).withValues(alpha: 0.10)
+              : const Color(0xFFF0FDF4))
+        : (isDark
+              ? const Color(0xFFEF4444).withValues(alpha: 0.10)
+              : const Color(0xFFFEF2F2));
     final trendBorder = isUp
-        ? (isDark ? const Color(0xFF34D399).withValues(alpha: 0.20) : const Color(0xFFBBF7D0))
-        : (isDark ? const Color(0xFFF87171).withValues(alpha: 0.20) : const Color(0xFFFECACA));
+        ? (isDark
+              ? const Color(0xFF34D399).withValues(alpha: 0.20)
+              : const Color(0xFFBBF7D0))
+        : (isDark
+              ? const Color(0xFFF87171).withValues(alpha: 0.20)
+              : const Color(0xFFFECACA));
     final trendIcon = isUp
         ? (isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A))
         : (isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626));
@@ -174,32 +213,53 @@ class _PerformanceCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Capaian Target',
-                      style: TextStyle(fontSize: 12,
-                          color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280))),
+                  Text(
+                    'Capaian Target',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark
+                          ? const Color(0xFF9CA3AF)
+                          : const Color(0xFF6B7280),
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text('${detail.percentage}%',
-                      style: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, color: _pctColor)),
+                  Text(
+                    '${detail.percentage}%',
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.w700,
+                      color: _pctColor,
+                    ),
+                  ),
                 ],
               ),
               Container(
-                width: 64, height: 64,
+                width: 64,
+                height: 64,
                 decoration: BoxDecoration(
                   color: trendBg,
                   shape: BoxShape.circle,
                   border: Border.all(color: trendBorder),
                 ),
                 child: Icon(
-                  isUp ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                  size: 32, color: trendIcon,
+                  isUp
+                      ? Icons.trending_up_rounded
+                      : Icons.trending_down_rounded,
+                  size: 32,
+                  color: trendIcon,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Text(detail.description,
-              style: TextStyle(fontSize: 14, height: 1.6,
-                  color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563))),
+          Text(
+            detail.description,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.6,
+              color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563),
+            ),
+          ),
         ],
       ),
     );
@@ -249,34 +309,53 @@ class _StatsGrid extends StatelessWidget {
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       childAspectRatio: 1.9,
-      children: items.map((item) => _Card(
-        isDark: isDark,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Icon(item.icon, size: 20, color: item.iconColor),
-              const SizedBox(width: 8),
-              Text(item.label,
-                  style: TextStyle(fontSize: 12,
-                      color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280))),
-            ]),
-            const SizedBox(height: 8),
-            Text(item.value,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : const Color(0xFF111827))),
-          ],
-        ),
-      )).toList(),
+      children: items
+          .map(
+            (item) => _Card(
+              isDark: isDark,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(item.icon, size: 20, color: item.iconColor),
+                      const SizedBox(width: 8),
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? const Color(0xFF9CA3AF)
+                              : const Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    item.value,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : const Color(0xFF111827),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+          .toList(),
     );
   }
 }
 
 class _StatItem {
   const _StatItem({
-    required this.icon, required this.iconColor,
-    required this.label, required this.value,
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
   });
   final IconData icon;
   final Color iconColor;
@@ -290,14 +369,20 @@ class _MonthlyTrendCard extends StatelessWidget {
   final bool isDark;
   final DistrictDetailEntity detail;
 
-  Color get _lineColor    => isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB);
-  Color get _targetColor  => isDark ? const Color(0xFF64748B) : const Color(0xFF9CA3AF);
+  Color get _lineColor =>
+      isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB);
+  Color get _targetColor =>
+      isDark ? const Color(0xFF64748B) : const Color(0xFF9CA3AF);
 
   @override
   Widget build(BuildContext context) {
     final months = detail.monthlyData.map((e) => e.month).toList();
-    final gridColor = isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF0F0F0);
-    final labelColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final gridColor = isDark
+        ? Colors.white.withValues(alpha: 0.05)
+        : const Color(0xFFF0F0F0);
+    final labelColor = isDark
+        ? const Color(0xFF9CA3AF)
+        : const Color(0xFF6B7280);
     final maxVal = detail.monthlyData
         .expand((e) => [e.collected, e.target])
         .reduce((a, b) => a > b ? a : b);
@@ -308,84 +393,120 @@ class _MonthlyTrendCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tren Bulanan',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF111827))),
+          Text(
+            'Tren Bulanan',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : const Color(0xFF111827),
+            ),
+          ),
           const SizedBox(height: 16),
           SizedBox(
             height: 200,
-            child: LineChart(LineChartData(
-              minX: 0, maxX: (months.length - 1).toDouble(),
-              minY: 0, maxY: maxY,
-              gridData: FlGridData(
-                show: true, drawVerticalLine: false,
-                horizontalInterval: maxY / 4,
-                getDrawingHorizontalLine: (_) =>
-                    FlLine(color: gridColor, strokeWidth: 1),
-              ),
-              borderData: FlBorderData(show: false),
-              titlesData: FlTitlesData(
-                rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                leftTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true, reservedSize: 42,
-                    interval: maxY / 4,
-                    getTitlesWidget: (v, _) => Text(
-                      '${(v / 1000000000).toStringAsFixed(1)}M',
-                      style: TextStyle(fontSize: 10, color: labelColor),
+            child: LineChart(
+              LineChartData(
+                minX: 0,
+                maxX: (months.length - 1).toDouble(),
+                minY: 0,
+                maxY: maxY,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  horizontalInterval: maxY / 4,
+                  getDrawingHorizontalLine: (_) =>
+                      FlLine(color: gridColor, strokeWidth: 1),
+                ),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 42,
+                      interval: maxY / 4,
+                      getTitlesWidget: (v, _) => Text(
+                        '${(v / 1000000).toStringAsFixed(0)} Jt',
+                        style: TextStyle(fontSize: 10, color: labelColor),
+                      ),
+                    ),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: 1,
+                      getTitlesWidget: (v, _) {
+                        final i = v.toInt();
+                        if (i < 0 || i >= months.length)
+                          return const SizedBox.shrink();
+                        return Text(
+                          months[i],
+                          style: TextStyle(fontSize: 11, color: labelColor),
+                        );
+                      },
                     ),
                   ),
                 ),
-                bottomTitles: AxisTitles(
-                  sideTitles: SideTitles(
-                    showTitles: true, interval: 1,
-                    getTitlesWidget: (v, _) {
-                      final i = v.toInt();
-                      if (i < 0 || i >= months.length) return const SizedBox.shrink();
-                      return Text(months[i],
-                          style: TextStyle(fontSize: 11, color: labelColor));
-                    },
+                lineTouchData: LineTouchData(
+                  touchTooltipData: LineTouchTooltipData(
+                    getTooltipColor: (_) =>
+                        isDark ? const Color(0xFF0F172A) : Colors.white,
+                    tooltipRoundedRadius: 12,
+                    getTooltipItems: (spots) => spots.map((s) {
+                      final color = s.barIndex == 0 ? _lineColor : _targetColor;
+                      final label = s.barIndex == 0 ? 'Terkumpul' : 'Target';
+                      final fmt = s.y.toInt().toString().replaceAllMapped(
+                        RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+                        (m) => '${m[1]}.',
+                      );
+                      return LineTooltipItem(
+                        '$label\nRp $fmt',
+                        TextStyle(
+                          color: color,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ),
+                lineBarsData: [
+                  LineChartBarData(
+                    spots: List.generate(
+                      detail.monthlyData.length,
+                      (i) =>
+                          FlSpot(i.toDouble(), detail.monthlyData[i].collected),
+                    ),
+                    isCurved: true,
+                    color: _lineColor,
+                    barWidth: 2,
+                    dotData: FlDotData(
+                      getDotPainter: (s, p, b, i) =>
+                          FlDotCirclePainter(radius: 4, color: _lineColor),
+                    ),
+                  ),
+                  LineChartBarData(
+                    spots: List.generate(
+                      detail.monthlyData.length,
+                      (i) => FlSpot(i.toDouble(), detail.monthlyData[i].target),
+                    ),
+                    isCurved: true,
+                    color: _targetColor,
+                    barWidth: 2,
+                    dashArray: [5, 5],
+                    dotData: FlDotData(
+                      getDotPainter: (s, p, b, i) =>
+                          FlDotCirclePainter(radius: 4, color: _targetColor),
+                    ),
+                  ),
+                ],
               ),
-              lineTouchData: LineTouchData(
-                touchTooltipData: LineTouchTooltipData(
-                  getTooltipColor: (_) =>
-                      isDark ? const Color(0xFF0F172A) : Colors.white,
-                  tooltipRoundedRadius: 12,
-                  getTooltipItems: (spots) => spots.map((s) {
-                    final color = s.barIndex == 0 ? _lineColor : _targetColor;
-                    final label = s.barIndex == 0 ? 'Terkumpul' : 'Target';
-                    final fmt = s.y.toInt().toString()
-                        .replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.');
-                    return LineTooltipItem('$label\nRp $fmt',
-                        TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600));
-                  }).toList(),
-                ),
-              ),
-              lineBarsData: [
-                LineChartBarData(
-                  spots: List.generate(detail.monthlyData.length,
-                      (i) => FlSpot(i.toDouble(), detail.monthlyData[i].collected)),
-                  isCurved: true, color: _lineColor, barWidth: 2,
-                  dotData: FlDotData(
-                    getDotPainter: (s, p, b, i) =>
-                        FlDotCirclePainter(radius: 4, color: _lineColor),
-                  ),
-                ),
-                LineChartBarData(
-                  spots: List.generate(detail.monthlyData.length,
-                      (i) => FlSpot(i.toDouble(), detail.monthlyData[i].target)),
-                  isCurved: true, color: _targetColor, barWidth: 2,
-                  dashArray: [5, 5],
-                  dotData: FlDotData(
-                    getDotPainter: (s, p, b, i) =>
-                        FlDotCirclePainter(radius: 4, color: _targetColor),
-                  ),
-                ),
-              ],
-            )),
+            ),
           ),
         ],
       ),
@@ -402,47 +523,77 @@ class _PropertyTypesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor = isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB);
-    final subBg = isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF9FAFB);
+    final accentColor = isDark
+        ? const Color(0xFF00E5FF)
+        : const Color(0xFF1A56DB);
+    final subBg = isDark
+        ? Colors.white.withValues(alpha: 0.05)
+        : const Color(0xFFF9FAFB);
 
     return _Card(
       isDark: isDark,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Jenis Properti',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF111827))),
+          Text(
+            'Jenis Properti',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : const Color(0xFF111827),
+            ),
+          ),
           const SizedBox(height: 16),
-          ...detail.propertyTypes.map((p) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: subBg, borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(p.type,
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                                  color: isDark ? Colors.white : const Color(0xFF111827))),
-                          Text(p.revenueFormatted,
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-                                  color: accentColor)),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text('${p.count} properti',
-                          style: TextStyle(fontSize: 12,
-                              color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563))),
-                    ],
-                  ),
+          ...detail.propertyTypes.map(
+            (p) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: subBg,
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              )),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          p.type,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                          ),
+                        ),
+                        Text(
+                          p.revenueFormatted,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: accentColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${p.count} properti',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark
+                            ? const Color(0xFF9CA3AF)
+                            : const Color(0xFF4B5563),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -464,52 +615,82 @@ class _TopAreasCard extends StatelessWidget {
     final pinBorder = isDark
         ? const Color(0xFF00E5FF).withValues(alpha: 0.20)
         : Colors.transparent;
-    final pinColor =
-        isDark ? const Color(0xFF00E5FF) : const Color(0xFF2563EB);
+    final pinColor = isDark ? const Color(0xFF00E5FF) : const Color(0xFF2563EB);
 
     return _Card(
       isDark: isDark,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Area Tertinggi',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF111827))),
+          Text(
+            'Area Tertinggi',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white : const Color(0xFF111827),
+            ),
+          ),
           const SizedBox(height: 16),
-          ...detail.topAreas.asMap().entries.map((entry) => Padding(
-                padding: EdgeInsets.only(
-                    bottom: entry.key < detail.topAreas.length - 1 ? 16 : 0),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36, height: 36,
-                      decoration: BoxDecoration(
-                        color: pinBg, shape: BoxShape.circle,
-                        border: Border.all(color: pinBorder),
-                      ),
-                      child: Icon(Icons.location_on_outlined,
-                          size: 18, color: pinColor),
+          ...detail.topAreas.asMap().entries.map(
+            (entry) => Padding(
+              padding: EdgeInsets.only(
+                bottom: entry.key < detail.topAreas.length - 1 ? 16 : 0,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: pinBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: pinBorder),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(entry.value.area,
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                                  color: isDark ? Colors.white : const Color(0xFF111827))),
-                          Text('${entry.value.percentage}% dari total',
-                              style: TextStyle(fontSize: 12,
-                                  color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563))),
-                        ],
-                      ),
+                    child: Icon(
+                      Icons.location_on_outlined,
+                      size: 18,
+                      color: pinColor,
                     ),
-                    Text(entry.value.collectedFormatted,
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF111827))),
-                  ],
-                ),
-              )),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.value.area,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                          ),
+                        ),
+                        Text(
+                          '${entry.value.percentage}% dari total',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF4B5563),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    entry.value.collectedFormatted,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : const Color(0xFF111827),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -531,11 +712,17 @@ class _Card extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border:
-            isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+            : null,
         boxShadow: isDark
             ? null
-            : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                ),
+              ],
       ),
       child: child,
     );

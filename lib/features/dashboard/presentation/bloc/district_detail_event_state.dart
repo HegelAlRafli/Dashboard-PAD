@@ -10,10 +10,10 @@ abstract class DistrictDetailEvent extends Equatable {
 }
 
 class DistrictDetailFetchRequested extends DistrictDetailEvent {
-  const DistrictDetailFetchRequested(this.id);
-  final int id;
+  const DistrictDetailFetchRequested(this.compositeKey);
+  final String compositeKey;
   @override
-  List<Object?> get props => [id];
+  List<Object?> get props => [compositeKey];
 }
 
 // ── States ────────────────────────────────────────────────────────────────────

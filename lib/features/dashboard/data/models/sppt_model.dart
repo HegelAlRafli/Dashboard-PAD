@@ -5,21 +5,23 @@ class SpptRowModel extends SpptRowEntity {
   const SpptRowModel({
     required super.kdDati2,
     required super.kdKecamatan,
+    required super.kdKelurahan,
     required super.pbbYgHarusDibayarSppt,
     required super.tglTerbitSppt,
-    required super.nmWpSppt,
+    required super.nmWp,
   });
 
   factory SpptRowModel.fromJson(Map<String, dynamic> json) {
     return SpptRowModel(
       kdDati2: (json['kdDati2'] as String? ?? '').trim(),
       kdKecamatan: (json['kdKecamatan'] as String? ?? '').trim(),
+      kdKelurahan: (json['kdKelurahan'] as String? ?? '').trim(),
       pbbYgHarusDibayarSppt: _toDouble(json['pbbYgHarusDibayarSppt']),
       tglTerbitSppt:
           json['tglTerbitSppt'] as String? ??
           json['tglCetakSppt'] as String? ??
           '1970-01-01',
-      nmWpSppt: json['nmWpSppt'] as String? ?? json['nmWp'] as String? ?? '',
+      nmWp: json['nmWpSppt'] as String? ?? json['nmWp'] as String? ?? '',
     );
   }
 

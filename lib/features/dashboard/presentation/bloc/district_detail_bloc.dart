@@ -18,12 +18,11 @@ class DistrictDetailBloc
   ) async {
     emit(const DistrictDetailLoading());
     try {
-      final detail = await _getDetail(event.id);
-      if (detail != null) {
-        emit(DistrictDetailLoaded(detail));
-      } else {
-        emit(const DistrictDetailFailure('Data tidak ditemukan'));
-      }
+      final detail = await _getDetail(
+        thnPajak: 2025,
+        compositeKey: event.compositeKey,
+      );
+      emit(DistrictDetailLoaded(detail));
     } catch (e) {
       emit(DistrictDetailFailure(e.toString()));
     }

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dashboard_pad/features/dashboard/data/models/kecamatan_model.dart';
+import 'package:dashboard_pad/features/dashboard/data/models/kelurahan_model.dart';
 import 'package:dashboard_pad/features/dashboard/data/models/sppt_model.dart';
 import 'package:dashboard_pad/features/dashboard/domain/entities/dashboard_entities.dart';
 import 'package:dashboard_pad/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -96,5 +97,30 @@ class DashboardRepositoryImpl implements DashboardRepository {
     );
     final parsed = KecamatanListResponse.fromJson(response.data!);
     return parsed.rows;
+  }
+
+  // ── Kelurahan list ──────────────────────────────────────────────────────────
+
+  @override
+  Future<List<KelurahanEntity>> getKelurahanList({
+    required String kdDati2,
+    required String kdKecamatan,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/wilayah/listKelurahan',
+      data: {
+        'json': {
+          'kdPropinsi': _kdPropinsi,
+          'kdDati2': kdDati2,
+          'kdKecamatan': kdKecamatan,
+        },
+      },
+    );
+
+    final List<dynamic> jsonList =
+        response.data?['json'] as List<dynamic>? ?? [];
+    return jsonList
+        .map((e) => KelurahanModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }

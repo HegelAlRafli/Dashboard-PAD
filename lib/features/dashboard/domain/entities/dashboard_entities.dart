@@ -71,3 +71,18 @@ class KecamatanEntity {
   final String kdKecamatan;
   final String nmKecamatan;
 }
+
+// ── Kelurahan (dari API wilayah) ──────────────────────────────────────────────────
+
+class KelurahanEntity {
+  const KelurahanEntity({
+    required this.kdDati2,
+    required this.kdKecamatan,
+    required this.kdKelurahan,
+    required this.nmKelurahan,
+  });
+  final String kdDati2;
+  final String kdKecamatan;
+  final String kdKelurahan;
+  final String nmKelurahan;
+}

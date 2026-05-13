@@ -18,9 +18,9 @@ class DistrictsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = DashboardRepositoryImpl();
     return BlocProvider(
-      create: (_) => DistrictsBloc(
-        getDistrictsUseCase: GetDistrictsFromApiUseCase(repo),
-      )..add(const DistrictsFetchRequested()),
+      create: (_) =>
+          DistrictsBloc(getDistrictsUseCase: GetDistrictsFromApiUseCase(repo))
+            ..add(const DistrictsFetchRequested()),
       child: const _DistrictsView(),
     );
   }
@@ -49,8 +49,9 @@ class _DistrictsViewState extends State<_DistrictsView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF0B0F19) : const Color(0xFFF8F9FA),
+      backgroundColor: isDark
+          ? const Color(0xFF0B0F19)
+          : const Color(0xFFF8F9FA),
       body: Column(
         children: [
           _AppBar(isDark: isDark),
@@ -62,7 +63,6 @@ class _DistrictsViewState extends State<_DistrictsView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-
                       // ── SHIMMER: Summary Stats ──────────────────────────────
                       // Bungkus _SummaryStats dengan kondisi di bawah:
                       // Jika state.isLoading → tampilkan shimmer row berisi 3 kotak.
@@ -70,7 +70,10 @@ class _DistrictsViewState extends State<_DistrictsView> {
                       if (state.isLoading)
                         _ShimmerRow(isDark: isDark)
                       else if (state.status == FetchStatus.failure)
-                        _ErrorBanner(isDark: isDark, message: state.error ?? 'Gagal memuat data')
+                        _ErrorBanner(
+                          isDark: isDark,
+                          message: state.error ?? 'Gagal memuat data',
+                        )
                       else
                         _SummaryStats(
                           isDark: isDark,
@@ -84,10 +87,11 @@ class _DistrictsViewState extends State<_DistrictsView> {
                         isDark: isDark,
                         searchCtrl: _searchCtrl,
                         selectedFilter: state.selectedFilter,
-                        onSearch: (q) => context
-                            .read<DistrictsBloc>()
-                            .add(DistrictsSearchChanged(q)),
-                        onFilterTap: () => _showFilterDialog(context, state, isDark),
+                        onSearch: (q) => context.read<DistrictsBloc>().add(
+                          DistrictsSearchChanged(q),
+                        ),
+                        onFilterTap: () =>
+                            _showFilterDialog(context, state, isDark),
                       ),
                       const SizedBox(height: 20),
 
@@ -113,17 +117,16 @@ class _DistrictsViewState extends State<_DistrictsView> {
     );
   }
 
-  void _showFilterDialog(
-    BuildContext ctx,
-    DistrictsState state,
-    bool isDark,
-  ) {
+  void _showFilterDialog(BuildContext ctx, DistrictsState state, bool isDark) {
     showDialog<void>(
       context: ctx,
       barrierColor: Colors.black54,
       builder: (_) => BlocProvider.value(
         value: ctx.read<DistrictsBloc>(),
-        child: _FilterDialog(isDark: isDark, selectedFilter: state.selectedFilter),
+        child: _FilterDialog(
+          isDark: isDark,
+          selectedFilter: state.selectedFilter,
+        ),
       ),
     );
   }
@@ -144,18 +147,30 @@ class _AppBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           border: isDark
-              ? Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.10)))
+              ? Border(
+                  bottom: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.10),
+                  ),
+                )
               : null,
           boxShadow: isDark
               ? null
-              : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8)],
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                  ),
+                ],
         ),
         child: Row(
           children: [
             GestureDetector(
               onTap: () => context.pop(),
-              child: Icon(Icons.arrow_back_ios_new_rounded, size: 20,
-                  color: isDark ? Colors.white : const Color(0xFF111827)),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 20,
+                color: isDark ? Colors.white : const Color(0xFF111827),
+              ),
             ),
             const SizedBox(width: 12),
             Text(
@@ -189,24 +204,45 @@ class _SummaryStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelColor = isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280);
+    final labelColor = isDark
+        ? const Color(0xFF9CA3AF)
+        : const Color(0xFF6B7280);
 
     return Row(
       children: [
-        Expanded(child: _StatCard(isDark: isDark, label: 'Total Kecamatan',
+        Expanded(
+          child: _StatCard(
+            isDark: isDark,
+            label: 'Total Kecamatan',
             value: '$totalKecamatan',
             valueColor: isDark ? Colors.white : const Color(0xFF111827),
-            labelColor: labelColor)),
+            labelColor: labelColor,
+          ),
+        ),
         const SizedBox(width: 12),
-        Expanded(child: _StatCard(isDark: isDark, label: 'Di Atas Target',
+        Expanded(
+          child: _StatCard(
+            isDark: isDark,
+            label: 'Di Atas Target',
             value: '$aboveTargetCount',
-            valueColor: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
-            labelColor: labelColor)),
+            valueColor: isDark
+                ? const Color(0xFF34D399)
+                : const Color(0xFF16A34A),
+            labelColor: labelColor,
+          ),
+        ),
         const SizedBox(width: 12),
-        Expanded(child: _StatCard(isDark: isDark, label: 'Tertinggal',
+        Expanded(
+          child: _StatCard(
+            isDark: isDark,
+            label: 'Tertinggal',
             value: '$belowTargetCount',
-            valueColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
-            labelColor: labelColor)),
+            valueColor: isDark
+                ? const Color(0xFFF87171)
+                : const Color(0xFFDC2626),
+            labelColor: labelColor,
+          ),
+        ),
       ],
     );
   }
@@ -214,8 +250,11 @@ class _SummaryStats extends StatelessWidget {
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
-    required this.isDark, required this.label, required this.value,
-    required this.valueColor, required this.labelColor,
+    required this.isDark,
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    required this.labelColor,
   });
   final bool isDark;
   final String label, value;
@@ -228,15 +267,31 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-        boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+            : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: TextStyle(fontSize: 12, color: labelColor)),
           const SizedBox(height: 4),
-          Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: valueColor)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+            ),
+          ),
         ],
       ),
     );
@@ -247,8 +302,10 @@ class _StatCard extends StatelessWidget {
 
 class _SearchFilterRow extends StatelessWidget {
   const _SearchFilterRow({
-    required this.isDark, required this.searchCtrl,
-    required this.selectedFilter, required this.onSearch,
+    required this.isDark,
+    required this.searchCtrl,
+    required this.selectedFilter,
+    required this.onSearch,
     required this.onFilterTap,
   });
   final bool isDark;
@@ -259,7 +316,9 @@ class _SearchFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF);
+    final iconColor = isDark
+        ? const Color(0xFF6B7280)
+        : const Color(0xFF9CA3AF);
     final hasFilter = selectedFilter != 'all';
 
     return Row(
@@ -268,10 +327,21 @@ class _SearchFilterRow extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-              boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+              border: isDark
+                  ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+                  : null,
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 6,
+                      ),
+                    ],
             ),
             child: Row(
               children: [
@@ -305,22 +375,39 @@ class _SearchFilterRow extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: hasFilter
-                  ? (isDark ? const Color(0xFF00E5FF).withValues(alpha: 0.15) : const Color(0xFF1A56DB).withValues(alpha: 0.10))
-                  : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white),
+                  ? (isDark
+                        ? const Color(0xFF00E5FF).withValues(alpha: 0.15)
+                        : const Color(0xFF1A56DB).withValues(alpha: 0.10))
+                  : (isDark
+                        ? Colors.white.withValues(alpha: 0.05)
+                        : Colors.white),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: hasFilter
-                    ? (isDark ? const Color(0xFF00E5FF).withValues(alpha: 0.40) : const Color(0xFF1A56DB).withValues(alpha: 0.30))
-                    : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.transparent),
+                    ? (isDark
+                          ? const Color(0xFF00E5FF).withValues(alpha: 0.40)
+                          : const Color(0xFF1A56DB).withValues(alpha: 0.30))
+                    : (isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.transparent),
               ),
-              boxShadow: isDark || hasFilter ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+              boxShadow: isDark || hasFilter
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 6,
+                      ),
+                    ],
             ),
             child: Icon(
               Icons.tune_rounded,
               size: 20,
               color: hasFilter
                   ? (isDark ? const Color(0xFF00E5FF) : const Color(0xFF1A56DB))
-                  : (isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563)),
+                  : (isDark
+                        ? const Color(0xFF9CA3AF)
+                        : const Color(0xFF4B5563)),
             ),
           ),
         ),
@@ -333,7 +420,9 @@ class _SearchFilterRow extends StatelessWidget {
 
 class _DistrictsList extends StatelessWidget {
   const _DistrictsList({
-    required this.isDark, required this.districts, required this.searchQuery,
+    required this.isDark,
+    required this.districts,
+    required this.searchQuery,
   });
   final bool isDark;
   final List<DistrictEntity> districts;
@@ -360,10 +449,12 @@ class _DistrictsList extends StatelessWidget {
         if (districts.isEmpty)
           _EmptyState(isDark: isDark)
         else
-          ...districts.map((d) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _DistrictCard(district: d, isDark: isDark),
-              )),
+          ...districts.map(
+            (d) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _DistrictCard(district: d, isDark: isDark),
+            ),
+          ),
       ],
     );
   }
@@ -380,7 +471,9 @@ class _EmptyState extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
+        border: isDark
+            ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+            : null,
       ),
       child: Center(
         child: Text(
@@ -403,9 +496,12 @@ class _DistrictCard extends StatelessWidget {
   final bool isDark;
 
   Color _percentageColor(int pct) {
-    if (pct >= 100) return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
-    if (pct >= 95)  return isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
-    if (pct >= 85)  return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
+    if (pct >= 100)
+      return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
+    if (pct >= 95)
+      return isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
+    if (pct >= 85)
+      return isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C);
     return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
   }
 
@@ -413,38 +509,80 @@ class _DistrictCard extends StatelessWidget {
     switch (district.status) {
       case DistrictStatus.excellent:
         return isDark
-            ? (bg: const Color(0xFF10B981).withValues(alpha: 0.10), border: const Color(0xFF34D399).withValues(alpha: 0.20), text: const Color(0xFF34D399))
-            : (bg: const Color(0xFFF0FDF4), border: const Color(0xFFBBF7D0), text: const Color(0xFF15803D));
+            ? (
+                bg: const Color(0xFF10B981).withValues(alpha: 0.10),
+                border: const Color(0xFF34D399).withValues(alpha: 0.20),
+                text: const Color(0xFF34D399),
+              )
+            : (
+                bg: const Color(0xFFF0FDF4),
+                border: const Color(0xFFBBF7D0),
+                text: const Color(0xFF15803D),
+              );
       case DistrictStatus.good:
         return isDark
-            ? (bg: const Color(0xFF3B82F6).withValues(alpha: 0.10), border: const Color(0xFF60A5FA).withValues(alpha: 0.20), text: const Color(0xFF60A5FA))
-            : (bg: const Color(0xFFEFF6FF), border: const Color(0xFFBFDBFE), text: const Color(0xFF1D4ED8));
+            ? (
+                bg: const Color(0xFF3B82F6).withValues(alpha: 0.10),
+                border: const Color(0xFF60A5FA).withValues(alpha: 0.20),
+                text: const Color(0xFF60A5FA),
+              )
+            : (
+                bg: const Color(0xFFEFF6FF),
+                border: const Color(0xFFBFDBFE),
+                text: const Color(0xFF1D4ED8),
+              );
       case DistrictStatus.warning:
         return isDark
-            ? (bg: const Color(0xFFF97316).withValues(alpha: 0.10), border: const Color(0xFFFB923C).withValues(alpha: 0.20), text: const Color(0xFFFB923C))
-            : (bg: const Color(0xFFFFF7ED), border: const Color(0xFFFED7AA), text: const Color(0xFFC2410C));
+            ? (
+                bg: const Color(0xFFF97316).withValues(alpha: 0.10),
+                border: const Color(0xFFFB923C).withValues(alpha: 0.20),
+                text: const Color(0xFFFB923C),
+              )
+            : (
+                bg: const Color(0xFFFFF7ED),
+                border: const Color(0xFFFED7AA),
+                text: const Color(0xFFC2410C),
+              );
       case DistrictStatus.poor:
         return isDark
-            ? (bg: const Color(0xFFEF4444).withValues(alpha: 0.10), border: const Color(0xFFF87171).withValues(alpha: 0.20), text: const Color(0xFFF87171))
-            : (bg: const Color(0xFFFEF2F2), border: const Color(0xFFFECACA), text: const Color(0xFFB91C1C));
+            ? (
+                bg: const Color(0xFFEF4444).withValues(alpha: 0.10),
+                border: const Color(0xFFF87171).withValues(alpha: 0.20),
+                text: const Color(0xFFF87171),
+              )
+            : (
+                bg: const Color(0xFFFEF2F2),
+                border: const Color(0xFFFECACA),
+                text: const Color(0xFFB91C1C),
+              );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = _statusColors();
-    final dividerColor =
-        isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFF3F4F6);
+    final dividerColor = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : const Color(0xFFF3F4F6);
 
     return GestureDetector(
-      onTap: () => context.push('/district/${district.id}'),
+      onTap: () => context.push('/district/${district.compositeKey}'),
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
-          boxShadow: isDark ? null : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)],
+          border: isDark
+              ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+              : null,
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 6,
+                  ),
+                ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,11 +591,21 @@ class _DistrictCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(district.name,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : const Color(0xFF111827))),
-                Icon(Icons.chevron_right_rounded, size: 20,
-                    color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280)),
+                Text(
+                  district.name,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : const Color(0xFF111827),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: isDark
+                      ? const Color(0xFF9CA3AF)
+                      : const Color(0xFF6B7280),
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -469,13 +617,24 @@ class _DistrictCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Capaian',
-                        style: TextStyle(fontSize: 12,
-                            color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280))),
+                    Text(
+                      'Capaian',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark
+                            ? const Color(0xFF9CA3AF)
+                            : const Color(0xFF6B7280),
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text('${district.percentage}%',
-                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700,
-                            color: _percentageColor(district.percentage))),
+                    Text(
+                      '${district.percentage}%',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: _percentageColor(district.percentage),
+                      ),
+                    ),
                   ],
                 ),
                 Icon(
@@ -484,8 +643,12 @@ class _DistrictCard extends StatelessWidget {
                       : Icons.trending_down_rounded,
                   size: 24,
                   color: district.trend == DistrictTrend.up
-                      ? (isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A))
-                      : (isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626)),
+                      ? (isDark
+                            ? const Color(0xFF34D399)
+                            : const Color(0xFF16A34A))
+                      : (isDark
+                            ? const Color(0xFFF87171)
+                            : const Color(0xFFDC2626)),
                 ),
               ],
             ),
@@ -503,13 +666,26 @@ class _DistrictCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Terkumpul',
-                            style: TextStyle(fontSize: 12,
-                                color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280))),
+                        Text(
+                          'Terkumpul',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF6B7280),
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(district.collectedFormatted,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white : const Color(0xFF111827))),
+                        Text(
+                          district.collectedFormatted,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -517,13 +693,26 @@ class _DistrictCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Target',
-                            style: TextStyle(fontSize: 12,
-                                color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280))),
+                        Text(
+                          'Target',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? const Color(0xFF9CA3AF)
+                                : const Color(0xFF6B7280),
+                          ),
+                        ),
                         const SizedBox(height: 2),
-                        Text(district.targetFormatted,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white : const Color(0xFF111827))),
+                        Text(
+                          district.targetFormatted,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF111827),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -539,22 +728,34 @@ class _DistrictCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${district.taxpayers} Wajib Pajak • ${district.properties} Properti',
-                    style: TextStyle(fontSize: 12,
-                        color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563)),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark
+                          ? const Color(0xFF9CA3AF)
+                          : const Color(0xFF4B5563),
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.bg,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: colors.border),
                   ),
-                  child: Text(district.statusLabel,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500,
-                          color: colors.text)),
+                  child: Text(
+                    district.statusLabel,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: colors.text,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -568,7 +769,11 @@ class _DistrictCard extends StatelessWidget {
 // ── Shimmer Widgets ───────────────────────────────────────────────────────────
 
 class _ShimmerBox extends StatelessWidget {
-  const _ShimmerBox({required this.width, required this.height, this.radius = 12});
+  const _ShimmerBox({
+    required this.width,
+    required this.height,
+    this.radius = 12,
+  });
   final double width, height, radius;
 
   @override
@@ -576,7 +781,9 @@ class _ShimmerBox extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
       baseColor: isDark ? const Color(0xFF2A2A3A) : const Color(0xFFE0E0E0),
-      highlightColor: isDark ? const Color(0xFF3A3A4A) : const Color(0xFFF5F5F5),
+      highlightColor: isDark
+          ? const Color(0xFF3A3A4A)
+          : const Color(0xFFF5F5F5),
       child: Container(
         width: width,
         height: height,
@@ -595,13 +802,21 @@ class _ShimmerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      Expanded(child: _ShimmerBox(width: double.infinity, height: 72, radius: 20)),
-      const SizedBox(width: 12),
-      Expanded(child: _ShimmerBox(width: double.infinity, height: 72, radius: 20)),
-      const SizedBox(width: 12),
-      Expanded(child: _ShimmerBox(width: double.infinity, height: 72, radius: 20)),
-    ]);
+    return Row(
+      children: [
+        Expanded(
+          child: _ShimmerBox(width: double.infinity, height: 72, radius: 20),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _ShimmerBox(width: double.infinity, height: 72, radius: 20),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _ShimmerBox(width: double.infinity, height: 72, radius: 20),
+        ),
+      ],
+    );
   }
 }
 
@@ -612,10 +827,13 @@ class _ShimmerCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: List.generate(4, (i) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: _ShimmerBox(width: double.infinity, height: 160, radius: 20),
-      )),
+      children: List.generate(
+        4,
+        (i) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _ShimmerBox(width: double.infinity, height: 160, radius: 20),
+        ),
+      ),
     );
   }
 }
@@ -630,15 +848,27 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFFEF4444).withValues(alpha: 0.10) : const Color(0xFFFEF2F2),
+        color: isDark
+            ? const Color(0xFFEF4444).withValues(alpha: 0.10)
+            : const Color(0xFFFEF2F2),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(children: [
-        const Icon(Icons.error_outline_rounded, size: 20, color: Color(0xFFEF4444)),
-        const SizedBox(width: 10),
-        Expanded(child: Text(message,
-            style: const TextStyle(fontSize: 13, color: Color(0xFFEF4444)))),
-      ]),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 20,
+            color: Color(0xFFEF4444),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(fontSize: 13, color: Color(0xFFEF4444)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -651,11 +881,11 @@ class _FilterDialog extends StatelessWidget {
   final String selectedFilter;
 
   static const _filters = [
-    (value: 'all',       label: 'Semua Kecamatan'),
+    (value: 'all', label: 'Semua Kecamatan'),
     (value: 'excellent', label: 'Sangat Baik (>100%)'),
-    (value: 'good',      label: 'Baik (95-100%)'),
-    (value: 'warning',   label: 'Perlu Perhatian (85-95%)'),
-    (value: 'poor',      label: 'Tertinggal (<85%)'),
+    (value: 'good', label: 'Baik (95-100%)'),
+    (value: 'warning', label: 'Perlu Perhatian (85-95%)'),
+    (value: 'poor', label: 'Tertinggal (<85%)'),
   ];
 
   @override
@@ -668,7 +898,9 @@ class _FilterDialog extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF0B0F19) : Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: isDark ? Border.all(color: Colors.white.withValues(alpha: 0.10)) : null,
+          border: isDark
+              ? Border.all(color: Colors.white.withValues(alpha: 0.10))
+              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -677,13 +909,23 @@ class _FilterDialog extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Filter Status',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : const Color(0xFF111827))),
+                Text(
+                  'Filter Status',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : const Color(0xFF111827),
+                  ),
+                ),
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: Icon(Icons.close_rounded, size: 24,
-                      color: isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563)),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 24,
+                    color: isDark
+                        ? const Color(0xFF9CA3AF)
+                        : const Color(0xFF4B5563),
+                  ),
                 ),
               ],
             ),
@@ -694,31 +936,58 @@ class _FilterDialog extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: GestureDetector(
                   onTap: () {
-                    context.read<DistrictsBloc>().add(DistrictsFilterChanged(f.value));
+                    context.read<DistrictsBloc>().add(
+                      DistrictsFilterChanged(f.value),
+                    );
                     Navigator.of(context).pop();
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? (isDark ? const Color(0xFF00E5FF).withValues(alpha: 0.15) : const Color(0xFF1A56DB).withValues(alpha: 0.08))
-                          : (isDark ? Colors.white.withValues(alpha: 0.05) : const Color(0xFFF9FAFB)),
+                          ? (isDark
+                                ? const Color(
+                                    0xFF00E5FF,
+                                  ).withValues(alpha: 0.15)
+                                : const Color(
+                                    0xFF1A56DB,
+                                  ).withValues(alpha: 0.08))
+                          : (isDark
+                                ? Colors.white.withValues(alpha: 0.05)
+                                : const Color(0xFFF9FAFB)),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? (isDark ? const Color(0xFF00E5FF).withValues(alpha: 0.40) : const Color(0xFF1A56DB).withValues(alpha: 0.30))
-                            : (isDark ? Colors.white.withValues(alpha: 0.10) : const Color(0xFFE5E7EB)),
+                            ? (isDark
+                                  ? const Color(
+                                      0xFF00E5FF,
+                                    ).withValues(alpha: 0.40)
+                                  : const Color(
+                                      0xFF1A56DB,
+                                    ).withValues(alpha: 0.30))
+                            : (isDark
+                                  ? Colors.white.withValues(alpha: 0.10)
+                                  : const Color(0xFFE5E7EB)),
                       ),
                     ),
-                    child: Text(f.label,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                          color: isSelected
-                              ? (isDark ? Colors.white : const Color(0xFF111827))
-                              : (isDark ? const Color(0xFF9CA3AF) : const Color(0xFF4B5563)),
-                        )),
+                    child: Text(
+                      f.label,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: isSelected
+                            ? (isDark ? Colors.white : const Color(0xFF111827))
+                            : (isDark
+                                  ? const Color(0xFF9CA3AF)
+                                  : const Color(0xFF4B5563)),
+                      ),
+                    ),
                   ),
                 ),
               );

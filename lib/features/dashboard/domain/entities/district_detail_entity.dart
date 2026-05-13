@@ -20,7 +20,7 @@ class PropertyTypeEntity {
   final double revenue;
 
   String get revenueFormatted =>
-      'Rp ${(revenue / 1000000000).toStringAsFixed(2)}M';
+      'Rp ${(revenue / 1000000).toStringAsFixed(2)} Jt';
 }
 
 class TopAreaEntity {
@@ -34,7 +34,7 @@ class TopAreaEntity {
   final int percentage;
 
   String get collectedFormatted =>
-      'Rp ${(collected / 1000000000).toStringAsFixed(2)}M';
+      'Rp ${(collected / 1000000).toStringAsFixed(2)} Jt';
 }
 
 class DistrictDetailEntity {
@@ -69,7 +69,7 @@ class DistrictDetailEntity {
   final List<TopAreaEntity> topAreas;
 
   String get collectedFormatted =>
-      'Rp ${(collected / 1000000000).toStringAsFixed(2)}M';
+      'Rp ${(collected / 1000000).toStringAsFixed(2)} Jt';
   String get targetFormatted =>
-      'Rp ${(target / 1000000000).toStringAsFixed(2)}M';
+      'Rp ${(target / 1000000).toStringAsFixed(2)} Jt';
 }
