@@ -9,16 +9,35 @@ import 'package:dashboard_pad/features/notifications/presentation/bloc/notificat
 
 // ── Entry-point ───────────────────────────────────────────────────────────────
 
-class NotificationsPage extends StatelessWidget {
+class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
   @override
+  State<NotificationsPage> createState() => _NotificationsPageState();
+}
+
+class _NotificationsPageState extends State<NotificationsPage> {
+  late final NotificationBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = NotificationBloc(
+      getNotificationsUseCase:
+          GetNotificationsUseCase(const NotificationRepositoryImpl()),
+    )..add(const NotificationFetchRequested());
+  }
+
+  @override
+  void dispose() {
+    _bloc.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => NotificationBloc(
-        getNotificationsUseCase:
-            GetNotificationsUseCase(const NotificationRepositoryImpl()),
-      )..add(const NotificationFetchRequested()),
+    return BlocProvider.value(
+      value: _bloc,
       child: const _NotificationsView(),
     );
   }
