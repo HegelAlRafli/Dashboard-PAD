@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dashboard_pad/core/navigation/app_router.dart';
 import 'package:dashboard_pad/core/theme/app_theme.dart';
 import 'package:dashboard_pad/core/theme/theme_cubit.dart';
+import 'package:dashboard_pad/core/services/notification_service.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService().init();
   runApp(BlocProvider(create: (_) => ThemeCubit(), child: const MyApp()));
 }
 

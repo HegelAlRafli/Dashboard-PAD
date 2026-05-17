@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dashboard_pad/features/dashboard/domain/entities/dashboard_entities.dart';
 import 'package:dashboard_pad/features/dashboard/domain/use_cases/get_dashboard_use_cases.dart';
 import 'package:dashboard_pad/features/dashboard/presentation/bloc/dashboard_event_state.dart';
+import 'package:dashboard_pad/core/services/notification_service.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   DashboardBloc({
@@ -20,6 +21,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final GetDashboardChartUseCase _getChart;
   final GetDistrictPerformanceUseCase _getDistricts;
 
+  /// Flag agar alert hanya muncul 1 kali per sesi (reset saat refresh manual).
+  bool _hasShownAlert = false;
+
   /// Hanya fetch sekali (skip jika sudah success)
   Future<void> _onFetch(
     DashboardFetchRequested event,
@@ -34,11 +38,12 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     await _loadAll(emit, thnPajak: event.thnPajak);
   }
 
-  /// Selalu fetch ulang (refresh)
+  /// Selalu fetch ulang (refresh) — reset flag alert agar bisa muncul lagi.
   Future<void> _onRefresh(
     DashboardRefreshRequested event,
     Emitter<DashboardState> emit,
   ) async {
+    _hasShownAlert = false;
     await _loadAll(emit, thnPajak: event.thnPajak);
   }
 
@@ -62,6 +67,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       emit(
         state.copyWith(summaryStatus: FetchStatus.success, summary: summary),
       );
+
+      // ── Alert kepatuhan: hanya 1× per sesi, threshold < 85% ───────────────
+      if (!_hasShownAlert && summary.capaianPersen < 85) {
+        _hasShownAlert = true;
+        NotificationService().showComplianceAlert(
+          percentage: summary.capaianPersen.round(),
+          collected: summary.totalPendapatan,
+          target: DashboardConstants.targetApbdTahunan,
+        );
+      }
     } catch (e) {
       emit(
         state.copyWith(
